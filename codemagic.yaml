@@ -5,6 +5,32 @@ workflows:
     scripts:
       - name: Create Android Files
         script: flutter create --platforms=android --org com.khushi.social .
+      - name: Generate Custom Insta-Style K Icon
+        script: |
+          python3 -c "
+          import os, subprocess
+          subprocess.run(['pip', 'install', 'pillow'], check=True)
+          from PIL import Image, ImageDraw, ImageFont
+          img = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+          draw = ImageDraw.Draw(img)
+          for y in range(512):
+              r = int(245 - (245 - 129) * (y / 512))
+              g = int(133 - (133 - 52) * (y / 512))
+              b = int(41 + (175 - 41) * (y / 512))
+              draw.line([(0, y), (512, y)], fill=(r, g, b, 255))
+          draw.rounded_rectangle([55, 55, 457, 457], radius=105, outline='white', width=28)
+          draw.ellipse([375, 100, 412, 137], fill='white')
+          # Center Stylish K
+          draw.rectangle([175, 145, 212, 367], fill='white')
+          draw.polygon([(212, 255), (315, 145), (360, 145), (250, 255)], fill='white')
+          draw.polygon([(225, 245), (362, 367), (315, 367), (205, 265)], fill='white')
+          for d in ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi']:
+              p = f'android/app/src/main/res/{d}'
+              os.makedirs(p, exist_ok=True)
+              img.save(f'{p}/ic_launcher.png')
+          "
+      - name: Set App Name to Khushi
+        script: sed -i 's/android:label="[^"]*"/android:label="Khushi"/g' android/app/src/main/AndroidManifest.xml
       - name: Build APK
         script: flutter build apk --release
     artifacts:
